@@ -38,15 +38,10 @@ pipeline {
         }
         stage('Kubernetes Deployment of Filshady0016 Bugg Web Application') {
             steps {
-                withCredentials([[
-                    $class: 'AmazonWebServicesCredentialsBinding',
-                    credentialsId: 'aws-credentials'
-                ]]) {
+                withKubeConfig([credentialsId: 'kubelogin']) {
                     sh '''
-                        export KUBECONFIG=$WORKSPACE/kubeconfig
-                        aws eks update-kubeconfig --region us-east-2 --name kubernetes-cluster
                         kubectl create namespace devsecops --dry-run=client -o yaml | kubectl apply -f -
-                        kubectl apply -f deployment.yaml --namespace=devsecops
+                        kubectl apply -f deployment.yaml -n devsecops
                         kubectl rollout restart deployment -n devsecops
                     '''
                 }
