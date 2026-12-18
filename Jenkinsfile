@@ -30,7 +30,7 @@ pipeline {
         stage('Push') {
             steps {
                 script {
-                    docker.withRegistry('https://amazonaws.com', 'ecr:us-east-2:aws-credentials') {
+                    docker.withRegistry('https://282031058337.dkr.ecr.us-east-2.amazonaws.com', 'ecr:us-east-2:aws-credentials') {
                         app.push("latest")
                     }
                 }
@@ -51,6 +51,12 @@ pipeline {
                     '''
                 }
             }
+        }
+    }
+    post {
+        always {
+            sh 'docker image prune -f'
+            cleanWs()
         }
     }
 }
