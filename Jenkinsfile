@@ -41,7 +41,7 @@ pipeline {
                 withKubeConfig([credentialsId: 'kubelogin']) {
                     sh '''
                         kubectl create namespace devsecops --dry-run=client -o yaml | kubectl apply -f -
-                        kubectl apply -f deployment.yaml -n devsecops
+                        kubectl apply -f deployment.yaml --namespace=devsecops
                         kubectl rollout restart deployment -n devsecops
                     '''
                 }
