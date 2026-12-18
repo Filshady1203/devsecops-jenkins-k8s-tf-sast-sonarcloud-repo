@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: filshady0016buggy-deployment
+  labels:
+    app: filshady0016buggy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: filshady0016buggy
+  template:
+    metadata:
+      labels:
+        app: filshady0016buggy
+    spec:
+      containers:
+        - name: filshady0016buggy
+          image: https://amazonaws.com
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: filshady0016buggy
+  labels:
+    app: filshady0016buggy
+    k8s-app: filshady0016buggy
+spec:
+  type: LoadBalancer
+  selector:
+    app: filshady0016buggy
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080
