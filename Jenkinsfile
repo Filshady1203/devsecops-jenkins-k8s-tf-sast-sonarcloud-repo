@@ -38,7 +38,7 @@ pipeline {
         }
         stage('Kubernetes Deployment of Filshady0016 Bugg Web Application') {
             steps {
-                withKubeConfig(caCertificate: '', clusterName: '', contextName: '', credentialsId: 'kubelogin', namespace: '', restrictKubeConfigAccess: false, serverUrl: '') {
+                withKubeConfig(caCertificate: '', clusterName: 'kubernetes-cluster', contextName: '', credentialsId: 'kubelogin', namespace: 'devsecops', restrictKubeConfigAccess: false, serverUrl: 'https://F134F53C7A3DAFC3D408ACDBE07F699C.gr7.us-east-2.eks.amazonaws.com') {
                     sh '''
                         kubectl create namespace devsecops --dry-run=client -o yaml | kubectl apply -f -
                         kubectl apply -f deployment.yaml --namespace=devsecops
