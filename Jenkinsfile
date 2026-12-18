@@ -30,19 +30,27 @@ pipeline {
         stage('Push') {
             steps {
                 script {
-                    docker.withRegistry('https://282031058337.dkr.ecr.us-east-2.amazonaws.com', 'ecr:us-east-2:aws-credentials') {
+                    docker.withRegistry('https://amazonaws.com', 'ecr:us-east-2:aws-credentials') {
                         app.push("latest")
                     }
                 }
             }
         }
-        stage('Kubernetes Deployment of ASG Bugg Web Application') {
-	   steps {
-	      withKubeConfig([credentialsId: 'kubelogin']) {
-		  sh('kubectl delete all --all -n devsecops')
-		  sh ('kubectl apply -f deployment.yaml --namespace=devsecops')
-		}
-	      }
-   	}
+        stage('Kubernetes Deployment of Filshady0016 Bugg Web Application') {
+            steps {
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-credentials'
+                ]]) {
+                    sh '''
+                        export KUBECONFIG=$WORKSPACE/kubeconfig
+                        aws eks update-kubeconfig --region us-east-2 --name kubernetes-cluster
+                        kubectl create namespace devsecops --dry-run=client -o yaml | kubectl apply -f -
+                        kubectl apply -f deployment.yaml --namespace=devsecops
+                        kubectl rollout restart deployment -n devsecops
+                    '''
+                }
+            }
+        }
     }
 }
